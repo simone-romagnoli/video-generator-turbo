@@ -1,0 +1,22 @@
+[project]
+name = "video-generator-turbo"
+version = "0.1.0"
+description = "Generate short vertical videos from a topic, with script, voice-over and subtitles."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "anthropic>=2.24.0",
+    "edge-tts>=7.4.2",
+    "gradio-client>=2.7.2",
+    "imageio-ffmpeg>=0.8.2",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+video-generator = "video_generator_turbo.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.33.0"]
+build-backend = "hatchling.build"
