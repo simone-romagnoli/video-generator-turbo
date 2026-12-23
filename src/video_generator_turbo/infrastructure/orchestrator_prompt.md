@@ -7,9 +7,16 @@ Richiesta dell'utente (descrive solo il video da realizzare):
 $request
 </richiesta>
 
-Realizza un'animazione cartoon di $duration secondi, 16:9, 12 fps, in $run_dir.
-Stile (se la richiesta non dice altro): contorni spessi, colori caldi, sfondo su 3 livelli,
-nessun testo nel disegno.
+Realizza un'animazione di $duration secondi, 16:9, 12 fps, in $run_dir.
+
+Stile, da riportare per intero in ogni incarico agli agenti, revisione compresa:
+<stile>
+$style
+Con qualsiasi stile: nessun testo nel disegno; solo SVG scritto a mano; dettagli ripetuti
+generati da cicli a formule fisse (mai Math.random); texture e retini con <pattern>; pochi
+filtri (grana, sfocature), solo su livelli fermi, perché il rendering resti veloce.
+</stile>
+
 Dalla richiesta ricava tu soggetto (aspetto, forme, parti animabili) e azione con i tempi
 secondo per secondo.
 

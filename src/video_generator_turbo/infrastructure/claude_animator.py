@@ -9,6 +9,7 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 from string import Template
+from typing import NamedTuple
 
 from video_generator_turbo.domain.entities import VideoRequest
 from video_generator_turbo.domain.errors import AnimationError, ConfigurationError
@@ -16,11 +17,159 @@ from video_generator_turbo.infrastructure.settings import ENV_FILE, PROJECT_ROOT
 
 # The orchestrator only; each subagent sets its own model in .claude/agents.
 MODEL = "claude-sonnet-5-6"
-MAX_BUDGET_USD = 5
 TIMEOUT_SECONDS = 45 * 60
 RENDER_SCRIPT = PROJECT_ROOT / "video" / "tools" / "render.py"
 BASH_GUARD = Path(__file__).with_name("bash_guard.py")
 PROMPT_TEMPLATE = Path(__file__).with_name("orchestrator_prompt.md")
+
+
+class Style(NamedTuple):
+    max_budget_usd: int
+    prompt: str
+
+
+# One entry per value of --style: the agents draw and animate as its text says.
+# Detailed styles take more output and review work, hence the larger budget.
+STYLES = {
+    "simple": Style(
+        5,
+        """\
+Cartoon semplice (se la richiesta non dice altro): contorni spessi, colori caldi, sfondo su
+3 livelli.
+Disegno: forme semplici, palette limitata.
+Movimento: anticipazione, squash and stretch, archi e pause.""",
+    ),
+    "realistic": Style(
+        10,
+        """\
+Illustrazione realistica (se la richiesta non dice altro), non cartoon.
+Disegno: proporzioni e anatomia naturali; contorni sottili o assenti; volumi resi con
+sfumature e ombre morbide, con un'unica sorgente di luce coerente per tutta la scena;
+dettagli e texture (pelo, fogliame, erba); profondità con almeno 5 livelli di sfondo, più
+sfocati e tenui quelli lontani.
+Movimento: naturale e misurato, con peso e inerzia; niente squash and stretch.""",
+    ),
+    "anime": Style(
+        10,
+        """\
+Anime giapponese (se la richiesta non dice altro).
+Disegno: contorni sottili e puliti, di spessore variabile; occhi grandi con riflessi; cel
+shading con ombre nette a due toni; colori vivaci, cieli sfumati; sfondo dipinto e
+dettagliato, più morbido dei personaggi.
+Movimento: pose tenute e scatti rapidi (ogni posa dura 2 o 3 fotogrammi), capelli e
+orecchie mossi dal vento, linee cinetiche nei momenti di slancio.""",
+    ),
+    "serious": Style(
+        5,
+        """\
+Cartone serio, da graphic novel per adulti (se la richiesta non dice altro).
+Disegno: proporzioni quasi naturali, occhi piccoli; contorni medi e decisi; campiture
+piatte con ombre nette e ampie; palette desaturata e sobria; sfondo essenziale con
+prospettiva credibile e inquadratura cinematografica.
+Movimento: contenuto e realistico, pause lunghe, gesti minimi; niente squash and stretch.""",
+    ),
+    "dark": Style(
+        10,
+        """\
+Atmosfera cupa e gotica (se la richiesta non dice altro), senza sangue né violenza
+esplicita.
+Disegno: sagome allungate e spigolose; contorni neri irregolari; forte contrasto tra ombre
+profonde e una sola luce fredda (luna o candela); palette di neri, grigi, blu notte e un
+accento rosso scuro o ambra; sfondo con nebbia, rami spogli e architetture gotiche.
+Movimento: lento e inquieto, pause, ombre che si allungano, nebbia che scorre.""",
+    ),
+    "minecraft": Style(
+        10,
+        """\
+Mondo a blocchi in voxel (se la richiesta non dice altro). Solo personaggi e ambienti
+originali: niente personaggi, texture o loghi di videogiochi.
+Disegno: tutto costruito con cubi e parallelepipedi in proiezione isometrica, tre facce con
+tre tonalità (alto chiaro, lato medio, fronte scuro); nessun contorno né curva; texture a
+quadretti; terreno, alberi e nuvole fatti di blocchi.
+Movimento: rotazioni rigide attorno ai giunti, saltelli a scatti, niente deformazioni.""",
+    ),
+    "oriental": Style(
+        10,
+        """\
+Pittura a inchiostro dell'Asia orientale e xilografia ukiyo-e (se la richiesta non dice
+altro).
+Disegno: pennellate nere di spessore variabile; lavature di inchiostro diluito; pochi
+colori piatti (rosso cinabro, indaco, ocra) su carta avorio; molto spazio vuoto; monti a
+strati nella foschia, onde stilizzate, bambù o rami fioriti.
+Movimento: fluido e calmo, curve ampie, petali o foglie che scendono lentamente.""",
+    ),
+    "pixel-art": Style(
+        10,
+        """\
+Pixel art a 16 bit (se la richiesta non dice altro).
+Disegno: tutto su una griglia di 320x180 pixel ingrandita 4 volte, solo quadrati allineati
+alla griglia, shape-rendering crispEdges; palette di massimo 32 colori; contorni di un
+pixel; sfumature con dithering.
+Movimento: a fotogrammi, poche pose distinte, spostamenti di pixel interi.""",
+    ),
+    "watercolor": Style(
+        10,
+        """\
+Acquerello da libro illustrato (se la richiesta non dice altro).
+Disegno: forme morbide dai bordi irregolari; velature trasparenti sovrapposte, con colore
+più intenso ai margini; tratto a matita leggero; palette tenue su carta bianca ruvida;
+sfondo che sfuma nel bianco.
+Movimento: dolce e lento, oscillazioni leggere.""",
+    ),
+    "paper-cutout": Style(
+        5,
+        """\
+Collage di carta ritagliata (se la richiesta non dice altro).
+Disegno: sagome piatte dai bordi leggermente irregolari, senza contorni; ogni pezzo getta
+una piccola ombra netta sul sottostante; colori pieni da cartoncino, con grana leggera;
+sfondo a strati di carta sovrapposti.
+Movimento: a passo uno, pezzi rigidi che ruotano e scorrono, piccoli scatti.""",
+    ),
+    "comic": Style(
+        5,
+        """\
+Fumetto stampato (se la richiesta non dice altro), senza vignette di dialogo né onomatopee.
+Disegno: china nera spessa e dinamica; colori primari piatti; ombre a retino di punti e
+tratteggio; prospettive marcate; sfondo con linee di velocità o raggiere.
+Movimento: pose forti tenute a lungo, passaggi rapidi, zoom nei momenti chiave.""",
+    ),
+    "rubber-hose": Style(
+        5,
+        """\
+Cartone anni Trenta, rubber hose (se la richiesta non dice altro). Solo personaggi
+originali.
+Disegno: arti a tubo senza gomiti né ginocchia; occhi a spicchio; guanti e scarpe grandi;
+contorni neri uniformi; bianco, nero e seppia, con grana da pellicola leggera; fondale
+semplice dipinto.
+Movimento: molleggio continuo a ritmo, arti elastici, squash and stretch marcato.""",
+    ),
+    "low-poly": Style(
+        10,
+        """\
+Low poly (se la richiesta non dice altro).
+Disegno: tutto composto da triangoli e poligoni piatti, senza contorni né curve; ogni
+faccia ha una tonalità secondo un'unica luce; palette luminosa; cielo sfumato, rilievi e
+alberi sfaccettati a più livelli.
+Movimento: fluido, parti rigide che ruotano attorno ai giunti, lieve parallasse.""",
+    ),
+    "noir": Style(
+        5,
+        """\
+Film noir (se la richiesta non dice altro).
+Disegno: solo bianco, nero e grigi; grandi masse nere; luce dura laterale, ombre lunghe e a
+strisce da veneziana; città di notte, pioggia, lampioni; inquadratura inclinata.
+Movimento: lento e teso, pause, pioggia e fumo in movimento continuo.""",
+    ),
+    "neon": Style(
+        5,
+        """\
+Neon synthwave (se la richiesta non dice altro).
+Disegno: sagome scure definite da linee luminose (alone ottenuto con tratti sovrapposti
+semitrasparenti); magenta, ciano e viola su fondo blu notte; griglia in prospettiva, sole a
+strisce, profili di città.
+Movimento: fluido e ritmico, bagliori che pulsano, griglia che scorre.""",
+    ),
+}
 NARRATION_STEP = """\
 Come prima cosa scrivi $run_dir/narration.json, nel formato {"narration": "..."}: il testo
 della voce narrante, in lingua "$language", al massimo $words parole, solo testo parlato
@@ -53,7 +202,7 @@ class ClaudeAnimator:
         self._report("Claude is drawing and animating (it takes several minutes)...")
         try:
             process = subprocess.Popen(
-                self._arguments(run_dir, list(commands.values())),
+                self._arguments(run_dir, list(commands.values()), STYLES[request.style]),
                 # Inside the repository, so that .claude/agents is found.
                 cwd=run_dir,
                 env=self._environment(),
@@ -101,7 +250,7 @@ class ClaudeAnimator:
             f"estimated cost at API list price {result.get('total_cost_usd', 0):.2f} USD."
         )
 
-    def _arguments(self, run_dir: Path, commands: list[str]) -> list[str]:
+    def _arguments(self, run_dir: Path, commands: list[str], style: Style) -> list[str]:
         # "//path" is an absolute path in a permission rule.
         allowed = ["Agent", f"Read(/{run_dir}/**)", f"Edit(/{run_dir}/**)"]
         allowed += [f"Bash({command})" for command in commands]
@@ -119,7 +268,7 @@ class ClaudeAnimator:
             # Anything not allowed below is denied instead of asked.
             "--permission-mode", "dontAsk",
             "--permission-prompts", "none",
-            "--max-budget-usd", str(MAX_BUDGET_USD),
+            "--max-budget-usd", str(style.max_budget_usd),
             "--tools", "Read,Write,Edit,Glob,Grep,Bash,Agent",
             "--allowedTools", *allowed,
             "--disallowedTools", f"Read(/{ENV_FILE})", "Read(//proc/**)",
@@ -157,6 +306,7 @@ class ClaudeAnimator:
             request=request.prompt,
             duration=f"{request.duration:g}",
             narration_step=step,
+            style=STYLES[request.style].prompt,
             **{f"{mode}_command": command for mode, command in commands.items()},
         )
 

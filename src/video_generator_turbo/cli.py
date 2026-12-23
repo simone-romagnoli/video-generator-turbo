@@ -8,7 +8,7 @@ from pathlib import Path
 from video_generator_turbo.application.generate_video import GenerateVideo
 from video_generator_turbo.domain.entities import VideoRequest
 from video_generator_turbo.domain.errors import VideoGeneratorError
-from video_generator_turbo.infrastructure.claude_animator import ClaudeAnimator
+from video_generator_turbo.infrastructure.claude_animator import STYLES, ClaudeAnimator
 from video_generator_turbo.infrastructure.edge_speech_synthesizer import EdgeSpeechSynthesizer
 from video_generator_turbo.infrastructure.ffmpeg_renderer import FfmpegRenderer
 from video_generator_turbo.infrastructure.settings import PROJECT_ROOT, Settings
@@ -16,11 +16,14 @@ from video_generator_turbo.infrastructure.settings import PROJECT_ROOT, Settings
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="video-generator", description="Generate a short cartoon video from a prompt."
+        prog="video-generator", description="Generate a short animated video from a prompt."
     )
     parser.add_argument("prompt", help="what happens in the video")
     parser.add_argument(
         "--duration", type=float, default=5.0, help="length in seconds (default: %(default)g)"
+    )
+    parser.add_argument(
+        "--style", choices=list(STYLES), default="simple", help="drawing style (default: %(default)s)"
     )
     parser.add_argument(
         "--language", default="it", help="narration language (default: %(default)s)"
@@ -58,6 +61,7 @@ def _run(args: argparse.Namespace) -> None:
         ),
         voiceover=voiceover,
         subtitles=not args.no_subtitles,
+        style=args.style,
     )
     settings = Settings.load()
     output = args.output or _default_output(args.prompt)

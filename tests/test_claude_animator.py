@@ -11,7 +11,7 @@ from unittest import mock
 from video_generator_turbo.domain.entities import VideoRequest
 from video_generator_turbo.domain.errors import AnimationError, ConfigurationError
 from video_generator_turbo.infrastructure import settings
-from video_generator_turbo.infrastructure.claude_animator import ClaudeAnimator
+from video_generator_turbo.infrastructure.claude_animator import STYLES, ClaudeAnimator
 
 # Stands in for `claude`: saves what it received, then prints the given events.
 FAKE = """#!{python}
@@ -37,13 +37,13 @@ class ClaudeAnimatorTest(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.folder = Path(directory.name)
 
-    def animate(self, events, sleep=0, timeout=30, voiceover=True):
+    def animate(self, events, sleep=0, timeout=30, voiceover=True, style="simple"):
         fake = self.folder / "claude"
         fake.write_text(FAKE.format(python=sys.executable, events=events, sleep=sleep))
         fake.chmod(0o755)
         messages = []
         animator = ClaudeAnimator("test-token", messages.append, str(fake), timeout)
-        request = VideoRequest("un cane $HOME", 5, "it", "v", voiceover, False)
+        request = VideoRequest("un cane $HOME", 5, "it", "v", voiceover, False, style)
         animator.animate(request, self.folder)
         return messages
 
@@ -75,6 +75,22 @@ class ClaudeAnimatorTest(unittest.TestCase):
         self.animate([INIT, SUCCESS], voiceover=False)
         received = json.loads((self.folder / "received.json").read_text())
         self.assertNotIn("narration.json", received["prompt"])
+
+    def test_style_sets_the_prompt_and_the_budget(self):
+        for name, style in STYLES.items():
+            with self.subTest(name):
+                self.animate([INIT, SUCCESS], style=name)
+                received = json.loads((self.folder / "received.json").read_text())
+                argv = received["argv"]
+                self.assertIn(f"<stile>\n{style.prompt}\n", received["prompt"])
+                budget = argv[argv.index("--max-budget-usd") + 1]
+                self.assertEqual(budget, str(style.max_budget_usd))
+        self.assertEqual(VideoRequest("x", 5, "it", "v", True, True).style, "simple")
+
+    def test_readme_lists_every_style(self):
+        readme = (settings.PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+        for name, style in STYLES.items():
+            self.assertRegex(readme, rf"\| `{name}` \|.*\| {style.max_budget_usd} \|")
 
     def test_failures(self):
         budget = {"type": "result", "subtype": "error_max_budget_usd", "is_error": True}

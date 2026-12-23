@@ -21,6 +21,7 @@ class VideoRequest:
     voice: str
     voiceover: bool
     subtitles: bool
+    style: str = "simple"
 
     def __post_init__(self) -> None:
         if not self.prompt.strip():
