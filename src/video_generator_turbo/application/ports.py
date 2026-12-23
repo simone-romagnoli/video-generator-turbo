@@ -1,12 +1,12 @@
 from pathlib import Path
 from typing import Protocol
 
-from video_generator_turbo.domain.entities import Scene, Speech, TimedText, VideoRequest
+from video_generator_turbo.domain.entities import Speech, TimedText, VideoRequest
 
 
-class ScriptWriter(Protocol):
-    def write(self, request: VideoRequest) -> list[Scene]:
-        """Return exactly `request.scene_count` scenes."""
+class Animator(Protocol):
+    def animate(self, request: VideoRequest, run_dir: Path) -> None:
+        """Create `run_dir/out/video.mp4`, plus `run_dir/narration.json` when needed."""
         ...
 
 
@@ -16,23 +16,14 @@ class SpeechSynthesizer(Protocol):
         ...
 
 
-class ClipGenerator(Protocol):
-    def generate(self, prompt: str, duration: float, destination: Path) -> None:
-        """Save a clip of about `duration` seconds.
-
-        Raises QuotaExceededError when no generation quota is left.
-        """
-        ...
-
-
 class VideoRenderer(Protocol):
     def render(
         self,
-        clips: list[Path],
-        voices: list[Path],
-        scene_duration: float,
+        video: Path,
+        voice: Path | None,
+        duration: float,
         subtitles: list[TimedText],
         destination: Path,
     ) -> None:
-        """Join one clip and one voice track per scene, each lasting `scene_duration`."""
+        """Add voice and subtitles to `video`, holding its last frame up to `duration`."""
         ...

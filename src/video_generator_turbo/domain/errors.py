@@ -10,19 +10,15 @@ class ConfigurationError(VideoGeneratorError):
     pass
 
 
-class ScriptError(VideoGeneratorError):
+class AnimationError(VideoGeneratorError):
+    pass
+
+
+class NarrationError(VideoGeneratorError):
     pass
 
 
 class SpeechError(VideoGeneratorError):
-    pass
-
-
-class ClipError(VideoGeneratorError):
-    pass
-
-
-class QuotaExceededError(ClipError):
     pass
 
 
