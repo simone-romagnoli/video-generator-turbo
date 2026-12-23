@@ -1,7 +1,7 @@
 [project]
 name = "video-generator-turbo"
 version = "0.1.0"
-description = "Generate short SVG cartoon videos from a prompt, orchestrated by Claude Code."
+description = "Generate short SVG animated videos from a prompt, orchestrated by Claude Code."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

@@ -1,6 +1,6 @@
 # video-generator-turbo
 
-Command-line tool that turns a short prompt into a cartoon video (16:9, 1280x720, 12 fps). Claude Code runs headless and coordinates subagents that draw an SVG scene, animate it and export it; then edge-tts adds the voice-over and ffmpeg burns the subtitles.
+Command-line tool that turns a short prompt into an animated video (16:9, 1280x720, 12 fps). Claude Code runs headless and coordinates subagents that draw an SVG scene, animate it and export it; then edge-tts adds the voice-over and ffmpeg burns the subtitles.
 
 ## Setup
 
