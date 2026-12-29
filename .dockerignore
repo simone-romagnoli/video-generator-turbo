@@ -1,0 +1,9 @@
+# Only what the image copies: nothing else, .env and local folders included, reaches the build.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!src
+!.claude/agents
+**/__pycache__
+**/*.egg-info
