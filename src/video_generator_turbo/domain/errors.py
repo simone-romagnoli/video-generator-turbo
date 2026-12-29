@@ -10,17 +10,13 @@ class ConfigurationError(VideoGeneratorError):
     pass
 
 
-class AnimationError(VideoGeneratorError):
+class ProductionError(VideoGeneratorError):
     pass
 
 
-class NarrationError(VideoGeneratorError):
+class OutputError(VideoGeneratorError):
     pass
 
 
-class SpeechError(VideoGeneratorError):
-    pass
-
-
-class RenderError(VideoGeneratorError):
+class UploadError(VideoGeneratorError):
     pass

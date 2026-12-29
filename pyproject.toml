@@ -1,17 +1,12 @@
 [project]
 name = "video-generator-turbo"
 version = "0.1.0"
-description = "Generate short SVG animated videos from a prompt, orchestrated by Claude Code."
+description = "Generate short animated videos from a prompt with Claude Code and lemo-opuscar."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = [
-    "edge-tts>=7.4.2",
-    "imageio-ffmpeg>=0.8.2",
-    "pillow>=11.0.0",
-    # Newer releases ship no Chromium for Ubuntu 20.04.
-    "playwright>=1.58.0,<1.59",
-    "python-dotenv>=1.2.4",
+    "boto3>=1.40.0",
 ]
 
 [project.scripts]
