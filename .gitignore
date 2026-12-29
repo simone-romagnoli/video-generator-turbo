@@ -230,6 +230,5 @@ uv.lock
 # Generated videos
 /output/
 
-# Run folders of the generator; only its tools are tracked
-/video/*
-!/video/tools/
+# Run folders of earlier versions
+/video/
